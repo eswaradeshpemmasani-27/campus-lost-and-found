@@ -12,46 +12,46 @@ A student project with HTML, CSS and JavaScript frontend, Node.js/Express backen
 
 ## Requirements
 - Node.js LTS
-- MongoDB Community Server running locally, or a MongoDB Atlas connection string
+- MongoDB Atlas or local MongoDB
 - VS Code (recommended)
 
 ## Setup on Windows
-1. Install Node.js LTS from https://nodejs.org/
-2. Install/start MongoDB locally, or create a free MongoDB Atlas database.
-3. Open this project folder in VS Code.
-4. In terminal run:
+
+1. Open the project folder in VS Code.
+2. Open the terminal and run:
+
    ```powershell
    cd backend
    npm install
    copy .env.example .env
    ```
-5. Open `backend/.env` and set `MONGO_URI`. Keep a long random value for `JWT_SECRET`.
-6. Start the application:
+
+3. Open `backend/.env` and configure `MONGO_URI` and `JWT_SECRET`.
+4. Start the application:
+
    ```powershell
    npm start
    ```
-7. Open http://localhost:3000
 
-## Make an admin account
-Register normally. To promote that account, open MongoDB Compass or mongosh, select database `campus_lost_found`, collection `users`, and change that user's `role` field from `user` to `admin`. Do not expose admin registration publicly.
+5. Open http://localhost:3000
 
-## API endpoints
-| Method | Endpoint | Purpose | Auth |
-|---|---|---|---|
-| POST | /api/auth/register | Create account | No |
-| POST | /api/auth/login | Login | No |
-| GET | /api/items | List/search items | No |
-| GET | /api/items/:id | Get one item | No |
-| GET | /api/items/mine | My reports | Yes |
-| POST | /api/items | Create report | Yes |
-| POST | /api/claims | Submit claim | Yes |
-| GET | /api/claims/mine | My submitted/received claims | Yes |
-| PATCH | /api/claims/:id/status | Approve/reject claim | Admin |
-| GET | /api/health | API health check | No |
+## API Endpoints
 
-For protected routes, send `Authorization: Bearer YOUR_TOKEN`.
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | /api/auth/register | Register |
+| POST | /api/auth/login | Login |
+| GET | /api/items | List/search items |
+| GET | /api/items/:id | Get one item |
+| GET | /api/items/mine | My reports |
+| POST | /api/items | Create report |
+| POST | /api/claims | Submit claim |
+| GET | /api/claims/mine | View claims |
+| PATCH | /api/claims/:id/status | Approve/reject claim |
+| GET | /api/health | Health check |
 
-## Important notes
-- `backend/.env` contains private credentials and must never be committed to GitHub.
-- This is a starter academic project. Test it with your own MongoDB instance and review the code before deployment.
-- Admin approval is protected by the admin role. Create an admin by changing the role in the database as described above.
+## Important Notes
+- Never upload `backend/.env` or expose database credentials.
+- Protected routes require a JWT Bearer token.
+- Admin approval is restricted to users with the admin role.
+- This is an academic project. Review configuration and security before deployment.
