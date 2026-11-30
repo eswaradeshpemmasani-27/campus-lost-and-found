@@ -1,0 +1,14 @@
+{
+  "info": {"name":"Campus Lost and Found API","schema":"https://schema.getpostman.com/json/collection/v2.1.0/collection.json"},
+  "variable":[{"key":"baseUrl","value":"http://localhost:3000"},{"key":"token","value":""},{"key":"itemId","value":""},{"key":"claimId","value":""}],
+  "item":[
+    {"name":"Health check","request":{"method":"GET","url":"{{baseUrl}}/api/health"}},
+    {"name":"Register","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\n  \"name\": \"Test Student\",\n  \"email\": \"student@example.com\",\n  \"password\": \"secret123\"\n}"},"url":"{{baseUrl}}/api/auth/register"}},
+    {"name":"Login","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\n  \"email\": \"student@example.com\",\n  \"password\": \"secret123\"\n}"},"url":"{{baseUrl}}/api/auth/login"}},
+    {"name":"List items","request":{"method":"GET","url":"{{baseUrl}}/api/items"}},
+    {"name":"Create item","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"},{"key":"Authorization","value":"Bearer {{token}}"}],"body":{"mode":"raw","raw":"{\n  \"itemName\": \"Blue water bottle\",\n  \"category\": \"Accessories\",\n  \"description\": \"Blue bottle with sticker\",\n  \"location\": \"Library\",\n  \"date\": \"2026-11-29\",\n  \"type\": \"found\"\n}"},"url":"{{baseUrl}}/api/items"}},
+    {"name":"My items","request":{"method":"GET","header":[{"key":"Authorization","value":"Bearer {{token}}"}],"url":"{{baseUrl}}/api/items/mine"}},
+    {"name":"Submit claim","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"},{"key":"Authorization","value":"Bearer {{token}}"}],"body":{"mode":"raw","raw":"{\n  \"itemId\": \"{{itemId}}\",\n  \"description\": \"It has my initials on the bottom\"\n}"},"url":"{{baseUrl}}/api/claims"}},
+    {"name":"My claims","request":{"method":"GET","header":[{"key":"Authorization","value":"Bearer {{token}}"}],"url":"{{baseUrl}}/api/claims/mine"}}
+  ]
+}
