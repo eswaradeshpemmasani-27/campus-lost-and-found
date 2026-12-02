@@ -10,6 +10,25 @@ async function init(){setupNav();loadItems();const msg=document.getElementById('
 document.getElementById('registerForm')?.addEventListener('submit',async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));try{const d=await request('/auth/register',{method:'POST',body:JSON.stringify(f)});localStorage.setItem('token',d.token);localStorage.setItem('user',JSON.stringify(d.user));location.href='dashboard.html'}catch(x){msg.textContent=x.message}});
 document.getElementById('loginForm')?.addEventListener('submit',async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));try{const d=await request('/auth/login',{method:'POST',body:JSON.stringify(f)});localStorage.setItem('token',d.token);localStorage.setItem('user',JSON.stringify(d.user));location.href='dashboard.html'}catch(x){msg.textContent=x.message}});
 document.getElementById('reportForm')?.addEventListener('submit',async e=>{e.preventDefault();try{await request('/items',{method:'POST',body:JSON.stringify(Object.fromEntries(new FormData(e.target)))});msg.textContent='Item reported successfully!';e.target.reset()}catch(x){msg.textContent=x.message}});
-if(document.getElementById('myItems')){if(!token()){location.href='login.html';return}try{const d=await request('/items/mine');document.getElementById('myItems').innerHTML=d.items.length?d.items.map(x=>itemCard(x)).join(''):'<p>You have not reported any items.</p>';const c=await request('/claims/mine');document.getElementById('claims').innerHTML=c.claims.length?c.claims.map(x=>`<article class="item"><h3>${esc(x.itemId?.itemName||'Item')}</h3><p>${esc(x.description)}</p><span class="tag">${esc(x.status)}</span>${user()?.role==='admin'&&x.status==='pending'?`<button class="btn approve" data-id="${x._id}">Approve</button>`:''}</article>`).join(''):'<p>No claims yet.</p>';document.getElementById('claims').addEventListener('click',async e=>{const b=e.target.closest('.approve');if(!b)return;try{await request('/claims/'+b.dataset.id+'/status',{method:'PATCH',body:JSON.stringify({status:'approved'})});location.reload()}catch(err){msg.textContent=err.message}})}catch(x){msg.textContent=x.message}}
+if(document.getElementById('myItems')){
+  if(!token()){location.href='login.html';return}
+  try{
+    const [itemsData,claimsData]=await Promise.all([request('/items/mine'),request('/claims/mine')]);
+    const itemsBox=document.getElementById('myItems');
+    const myClaimsBox=document.getElementById('myClaims');
+    const reviewBox=document.getElementById('claimsToReview');
+    itemsBox.innerHTML=itemsData.items.length?itemsData.items.map(x=>itemCard(x)).join(''):'<p>You have not reported any items.</p>';
+    myClaimsBox.innerHTML=claimsData.myClaims.length?claimsData.myClaims.map(x=>`<article class="item"><span class="tag">${esc(x.status)}</span><h3>${esc(x.itemId?.itemName||'Item')}</h3><p>${esc(x.description)}</p><p><small>Item status: ${esc(x.itemId?.status||'unknown')}</small></p></article>`).join(''):'<p>You have not submitted any claims.</p>';
+    reviewBox.innerHTML=claimsData.claimsToReview.length?claimsData.claimsToReview.map(x=>`<article class="item"><span class="tag">${esc(x.status)}</span><h3>${esc(x.itemId?.itemName||'Item')}</h3><p><strong>Claimant:</strong> ${esc(x.claimantId?.name||'Student')} (${esc(x.claimantId?.email||'')})</p><p>${esc(x.description)}</p>${x.status==='pending'?`<div class="actions"><button class="btn approve" data-id="${x._id}">Approve</button> <button class="btn reject" data-id="${x._id}">Reject</button></div>`:''}</article>`).join(''):'<p>No claims to review yet.</p>';
+    reviewBox.addEventListener('click',async e=>{
+      const b=e.target.closest('.approve,.reject');if(!b)return;
+      const status=b.classList.contains('approve')?'approved':'rejected';
+      if(!confirm(`Are you sure you want to ${status} this claim?`))return;
+      b.disabled=true;
+      try{await request('/claims/'+b.dataset.id+'/status',{method:'PATCH',body:JSON.stringify({status})});location.reload()}
+      catch(err){msg.textContent=err.message;b.disabled=false}
+    });
+  }catch(x){msg.textContent=x.message}
+}
 }
 document.addEventListener('DOMContentLoaded',init);

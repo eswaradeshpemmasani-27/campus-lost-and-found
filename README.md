@@ -40,7 +40,7 @@ A student project with HTML, CSS and JavaScript frontend, Node.js/Express backen
 | Method | Endpoint | Purpose |
 |---|---|---|
 | POST | /api/auth/register | Register |
-| POST | /api/auth/login | Login |
+| POST | /api/auth/  login | Login |
 | GET | /api/items | List/search items |
 | GET | /api/items/:id | Get one item |
 | GET | /api/items/mine | My reports |
