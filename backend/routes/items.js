@@ -3,7 +3,7 @@ const router = require('express').Router();
 const Item = require('../models/Item');
 const { auth } = require('../middleware/auth');
 
-// TEMPORARY MODEL DIAGNOSTIC
+// MODEL CHECK
 console.log(
   'ITEM MODEL CHECK:',
   typeof Item,
@@ -114,7 +114,41 @@ router.post('/', auth, async (req, res) => {
   }
 });
 
-// DELETE ITEM - OWNER ONLY
+// DELETE ALL ITEMS - ADMIN ONLY
+router.delete('/delete-all', auth, async (req, res) => {
+  try {
+    const adminId = process.env.ADMIN_USER_ID;
+
+    if (!adminId) {
+      return res.status(500).json({
+        message: 'ADMIN_USER_ID is not configured'
+      });
+    }
+
+    if (req.user._id.toString() !== adminId.toString()) {
+      return res.status(403).json({
+        message: 'Admin access required'
+      });
+    }
+
+    const result = await Item.deleteMany({});
+
+    res.json({
+      message: 'All items deleted successfully',
+      deletedCount: result.deletedCount
+    });
+
+  } catch (error) {
+    console.error('DELETE ALL ITEMS ERROR:', error);
+
+    res.status(500).json({
+      message: 'Could not delete all items',
+      error: error.message
+    });
+  }
+});
+
+// DELETE ONE ITEM - OWNER ONLY
 router.delete('/:id', auth, async (req, res) => {
   try {
     const item = await Item.findOneAndDelete({
