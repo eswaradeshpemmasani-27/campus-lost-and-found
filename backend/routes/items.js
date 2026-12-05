@@ -1,58 +1,169 @@
 
-const mongoose = require('mongoose');
+const router = require('express').Router();
+const Item = require('../models/Item');
+const { auth } = require('../middleware/auth');
 
-const itemSchema = new mongoose.Schema({
-  itemName: {
-    type: String,
-    required: true,
-    trim: true
-  },
+// TEMPORARY MODEL DIAGNOSTIC
+console.log(
+  'ITEM MODEL CHECK:',
+  typeof Item,
+  typeof Item.find
+);
 
-  category: {
-    type: String,
-    required: true
-  },
+// GET ALL ITEMS
+router.get('/', async (req, res) => {
+  try {
+    const filter = {};
 
-  description: {
-    type: String,
-    required: true
-  },
+    if (req.query.type) {
+      filter.type = req.query.type;
+    }
 
-  location: {
-    type: String,
-    required: true
-  },
+    if (req.query.category) {
+      filter.category = req.query.category;
+    }
 
-  date: {
-    type: Date,
-    required: true
-  },
+    if (req.query.location) {
+      filter.location = {
+        $regex: req.query.location,
+        $options: 'i'
+      };
+    }
 
-  type: {
-    type: String,
-    enum: ['lost', 'found'],
-    required: true
-  },
+    const items = await Item.find(filter)
+      .populate('userId', 'name')
+      .sort({ createdAt: -1 });
 
-  imageUrl: {
-    type: String,
-    default: ''
-  },
+    res.json({ items });
 
-  status: {
-    type: String,
-    enum: ['open', 'claimed', 'closed'],
-    default: 'open'
-  },
+  } catch (error) {
+    console.error('GET ITEMS ERROR:', error);
 
-  userId: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'User',
-    required: true
+    res.status(500).json({
+      message: 'Could not load items',
+      error: error.message
+    });
   }
-
-}, {
-  timestamps: true
 });
 
-module.exports = mongoose.model('Item', itemSchema);
+// GET MY ITEMS
+router.get('/mine', auth, async (req, res) => {
+  try {
+    const items = await Item.find({
+      userId: req.user._id
+    }).sort({ createdAt: -1 });
+
+    res.json({ items });
+
+  } catch (error) {
+    console.error('GET MY ITEMS ERROR:', error);
+
+    res.status(500).json({
+      message: 'Could not load your items',
+      error: error.message
+    });
+  }
+});
+
+// CREATE NEW ITEM
+router.post('/', auth, async (req, res) => {
+  try {
+    const {
+      itemName,
+      category,
+      description,
+      location,
+      date,
+      type,
+      imageUrl = ''
+    } = req.body;
+
+    if (
+      !itemName ||
+      !category ||
+      !description ||
+      !location ||
+      !date ||
+      !['lost', 'found'].includes(type)
+    ) {
+      return res.status(400).json({
+        message: 'Please complete all required fields'
+      });
+    }
+
+    const item = await Item.create({
+      itemName,
+      category,
+      description,
+      location,
+      date,
+      type,
+      imageUrl,
+      userId: req.user._id
+    });
+
+    res.status(201).json({ item });
+
+  } catch (error) {
+    console.error('CREATE ITEM ERROR:', error);
+
+    res.status(500).json({
+      message: 'Could not create item',
+      error: error.message
+    });
+  }
+});
+
+// DELETE ITEM - OWNER ONLY
+router.delete('/:id', auth, async (req, res) => {
+  try {
+    const item = await Item.findOneAndDelete({
+      _id: req.params.id,
+      userId: req.user._id
+    });
+
+    if (!item) {
+      return res.status(404).json({
+        message: 'Item not found or you are not authorized to delete it'
+      });
+    }
+
+    res.json({
+      message: 'Listing deleted successfully'
+    });
+
+  } catch (error) {
+    console.error('DELETE ITEM ERROR:', error);
+
+    res.status(400).json({
+      message: 'Could not delete item',
+      error: error.message
+    });
+  }
+});
+
+// GET SINGLE ITEM
+router.get('/:id', async (req, res) => {
+  try {
+    const item = await Item.findById(req.params.id)
+      .populate('userId', 'name');
+
+    if (!item) {
+      return res.status(404).json({
+        message: 'Item not found'
+      });
+    }
+
+    res.json({ item });
+
+  } catch (error) {
+    console.error('GET SINGLE ITEM ERROR:', error);
+
+    res.status(400).json({
+      message: 'Invalid item ID',
+      error: error.message
+    });
+  }
+});
+
+module.exports = router;
