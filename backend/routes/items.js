@@ -3,7 +3,9 @@ const router = require('express').Router();
 const Item = require('../models/Item');
 const { auth } = require('../middleware/auth');
 
-// Get all items
+// =====================================
+// GET ALL ITEMS
+// =====================================
 router.get('/', async (req, res) => {
   try {
     const filter = {};
@@ -28,14 +30,20 @@ router.get('/', async (req, res) => {
       .sort({ createdAt: -1 });
 
     res.json({ items });
+
   } catch (e) {
+    console.error('GET ITEMS ERROR:', e);
+
     res.status(500).json({
-      message: 'Could not load items'
+      message: 'Could not load items',
+      error: e.message
     });
   }
 });
 
-// Get logged-in user's items
+// =====================================
+// GET MY ITEMS
+// =====================================
 router.get('/mine', auth, async (req, res) => {
   try {
     const items = await Item.find({
@@ -43,14 +51,20 @@ router.get('/mine', auth, async (req, res) => {
     }).sort({ createdAt: -1 });
 
     res.json({ items });
+
   } catch (e) {
+    console.error('GET MY ITEMS ERROR:', e);
+
     res.status(500).json({
-      message: 'Could not load your items'
+      message: 'Could not load your items',
+      error: e.message
     });
   }
 });
 
-// Create a new item
+// =====================================
+// CREATE NEW ITEM
+// =====================================
 router.post('/', auth, async (req, res) => {
   try {
     const {
@@ -88,14 +102,21 @@ router.post('/', auth, async (req, res) => {
     });
 
     res.status(201).json({ item });
+
   } catch (e) {
+    console.error('CREATE ITEM ERROR:', e);
+
     res.status(500).json({
-      message: 'Could not create item'
+      message: 'Could not create item',
+      error: e.message
     });
   }
 });
 
-// Delete an item (only its owner can delete it)
+// =====================================
+// DELETE ITEM
+// Only the owner can delete their item
+// =====================================
 router.delete('/:id', auth, async (req, res) => {
   try {
     const item = await Item.findOneAndDelete({
@@ -112,14 +133,20 @@ router.delete('/:id', auth, async (req, res) => {
     res.json({
       message: 'Listing deleted successfully'
     });
+
   } catch (e) {
+    console.error('DELETE ITEM ERROR:', e);
+
     res.status(400).json({
-      message: 'Could not delete item'
+      message: 'Could not delete item',
+      error: e.message
     });
   }
 });
 
-// Get a single item
+// =====================================
+// GET SINGLE ITEM
+// =====================================
 router.get('/:id', async (req, res) => {
   try {
     const item = await Item.findById(req.params.id)
@@ -132,11 +159,18 @@ router.get('/:id', async (req, res) => {
     }
 
     res.json({ item });
+
   } catch (e) {
+    console.error('GET SINGLE ITEM ERROR:', e);
+
     res.status(400).json({
-      message: 'Invalid item ID'
+      message: 'Invalid item ID',
+      error: e.message
     });
   }
 });
 
+// =====================================
+// EXPORT ROUTER
+// =====================================
 module.exports = router;
